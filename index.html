@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discovery Call Sim</title>
+<meta name="description" content="Practice discovery calls against a customer who hides pains, budget owners and constraints until you earn their trust. A rules-based simulator, 100% in your browser.">
+<meta property="og:title" content="Discovery Call Sim">
+<meta property="og:description" content="Run the call. Find the pain. Earn the trust. A rules-based discovery-call simulator with three hidden-agenda customers.">
+<meta property="og:image" content="https://tootenramen.github.io/Discovery-Call-Sim/docs/hero.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e6f6c'/%3E%3Cpath d='M8 12a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-5l-5 4v-4a4 4 0 0 1-2-3.5z' fill='%23ff7b5c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#161411;--bg2:#1e1b17;--panel:#262220;--panel2:#312c27;--line:#483f35;
+  --cream:#f5ebd8;--muted:#bdb19b;--teal:#0e6f6c;--tealdeep:#0a4f4e;--teal2:#35bfb1;
+  --coral:#ff7b5c;--coral2:#ffa48d;--amber:#f2b54a;--ink:#161411;--ok:#7fd6a0;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;--sans:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.45}
+body{min-height:100dvh;background:
+ radial-gradient(900px 500px at 8% -10%,rgba(14,111,108,.38),transparent 60%),
+ radial-gradient(800px 480px at 105% 0%,rgba(255,123,92,.16),transparent 60%),var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral2);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--serif);margin:0;line-height:1.1}
+.top{display:flex;align-items:center;gap:12px;padding:10px clamp(14px,2.4vw,28px);border-bottom:1px solid var(--line);background:rgba(22,20,17,.85);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:800;font-size:19px;background:none;border:0;padding:4px}
+.brand svg{width:30px;height:30px}
+.honest{margin-left:auto;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:9px 16px;font-weight:700;transition:transform .12s,background .15s}
+.btn:hover{background:#3b352e;transform:translateY(-1px)}
+.btn.pri{background:var(--coral);color:var(--ink);border-color:var(--coral)}
+.btn.pri:hover{background:var(--coral2)}
+.btn.teal{background:var(--teal);border-color:var(--teal)}
+.btn.teal:hover{background:#12827e}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+
+/* start */
+.start{max-width:1240px;margin:0 auto;padding:clamp(18px,4vw,44px) clamp(16px,3vw,32px) 40px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+.eyebrow{font-weight:800;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal2)}
+.hero h1{font-size:clamp(38px,5.6vw,74px);font-weight:800;margin:10px 0 14px;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--coral)}
+.hero p.lead{font-size:clamp(16px,1.5vw,19px);color:var(--muted);max-width:520px;margin:0}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.4);position:relative}
+.demo .bar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.demo .meter{flex:1;height:8px;background:#3a342d;border-radius:9px;overflow:hidden}
+.demo .meter i{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--coral),var(--teal2));border-radius:9px;animation:grow 7s infinite ease-in-out}
+@keyframes grow{0%,12%{width:24%}40%,60%{width:58%}80%,100%{width:84%}}
+.bub{max-width:88%;padding:9px 13px;border-radius:16px;margin:8px 0;font-size:14.5px}
+.bub.you{background:var(--tealdeep);margin-left:auto;border-bottom-right-radius:4px}
+.bub.them{background:var(--panel2);border-bottom-left-radius:4px}
+.demo .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(53,191,177,.16);color:var(--teal2);border:1px solid rgba(53,191,177,.4)}
+.tag.c{background:rgba(255,123,92,.14);color:var(--coral2);border-color:rgba(255,123,92,.45)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.pc{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:0 0 16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}
+.pc:hover{transform:translateY(-4px);border-color:var(--teal2)}
+.pc .pf{height:150px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
+.pc .pf svg{height:140px;width:auto}
+.pc .body{padding:14px 18px 0;display:flex;flex-direction:column;gap:6px;flex:1}
+.pc h3{font-size:23px}
+.pc .role{color:var(--muted);font-size:14px}
+.pc .quirk{font-size:14.5px;margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.pc .btn{margin:14px 18px 0}
+.fine{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;color:var(--muted);font-size:14px}
+.fine b{color:var(--cream)}
+
+/* call room */
+.room{display:grid;grid-template-columns:minmax(380px,450px) 1fr;grid-template-rows:auto 1fr;grid-template-areas:"top chat" "map chat";gap:14px 18px;padding:14px clamp(12px,2vw,24px) 16px;height:calc(100dvh - 53px)}
+.ltop{grid-area:top}.lmap{grid-area:map;min-height:0;overflow:auto}.chatpane{grid-area:chat;min-height:0}
+.tile{position:relative;aspect-ratio:16/7.2;border-radius:22px;overflow:hidden;border:2px solid var(--ring,var(--line));background:radial-gradient(120% 120% at 50% 0%,var(--tbg1,#1b6d69),var(--tbg2,#0b3a39));transition:border-color .5s,background .5s;display:flex;justify-content:center;align-items:flex-end}
+.tile svg.face{height:96%;width:auto}
+.tile-top{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;font-size:12px;font-weight:800;z-index:2}
+.pill{background:rgba(22,20,17,.62);border-radius:99px;padding:3px 10px;color:var(--cream)}
+.rec::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--coral);margin-right:6px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.nameplate{position:absolute;left:12px;bottom:12px;background:rgba(22,20,17,.72);border-radius:12px;padding:6px 11px;display:flex;flex-direction:column;line-height:1.2;z-index:2}
+.nameplate b{font-size:14px}.nameplate span{font-size:12px;color:var(--muted)}
+.moodl{position:absolute;right:12px;bottom:12px;z-index:2;background:rgba(22,20,17,.72);border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:800;border:1px solid var(--ring,var(--line));color:var(--ringtxt,var(--cream))}
+.selfview{position:absolute;right:12px;top:42px;width:68px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--coral),#c2452b);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--ink);z-index:2;border:2px solid rgba(255,255,255,.25)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px;position:relative}
+.stat label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font-family:var(--serif);font-size:26px;font-weight:800;line-height:1.1}
+.bar2{height:7px;background:#3a342d;border-radius:9px;margin-top:6px;overflow:hidden}
+.bar2 i{display:block;height:100%;border-radius:9px;transition:width .6s ease,background .4s}
+#tr-bar{background:linear-gradient(90deg,var(--coral),var(--amber),var(--teal2))}
+#tm-bar{background:var(--muted)}
+.dlt{position:absolute;right:14px;top:8px;font-weight:800;font-size:15px;opacity:0;pointer-events:none}
+.dlt.show{animation:dl 1.6s ease-out}
+@keyframes dl{0%{opacity:0;transform:translateY(8px)}15%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.dlt.up{color:var(--ok)}.dlt.dn{color:var(--coral2)}
+.coachrow{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--muted)}
+.sw{position:relative;width:44px;height:26px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%;z-index:2}
+.sw i{position:absolute;inset:0;background:#3a342d;border-radius:99px;transition:.2s;border:1px solid var(--line)}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--cream);transition:.2s}
+.sw input:checked+i{background:var(--teal)}
+.sw input:checked+i::after{transform:translateX(18px)}
+.sw input:focus-visible+i{outline:3px solid var(--coral2);outline-offset:2px}
+.maphead{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 8px}
+.maphead h3{font-size:19px}.maphead span{font-size:13px;color:var(--muted)}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cell{border:1.5px dashed var(--line);border-radius:14px;padding:8px 10px;min-height:70px;background:rgba(38,34,32,.5);transition:all .35s;position:relative}
+.cell .l{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.cell .t{font-weight:800;font-size:14px;margin-top:3px;color:var(--cream)}
+.cell .q{font-size:12.5px;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cell.empty .t{color:#8f846f;font-weight:600}
+.cell.hint{border-style:solid;border-color:var(--amber);background:rgba(242,181,74,.07)}
+.cell.found{border-style:solid;border-color:var(--teal2);background:linear-gradient(160deg,rgba(14,111,108,.55),rgba(10,79,78,.35));animation:pop .5s}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.cell.found .l{color:var(--teal2)}.cell.hint .l{color:var(--amber)}
+.chatpane{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.chathead{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+#log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.msg{max-width:78%;padding:9px 14px;border-radius:18px;font-size:15.5px;animation:in .25s ease-out;overflow-wrap:anywhere}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.msg.you{align-self:flex-end;background:var(--tealdeep);border-bottom-right-radius:5px}
+.msg.them{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:5px}
+.msg .who{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:1px}
+.msg.sys,.msg.coach{align-self:center;max-width:94%;font-size:13.5px;background:transparent;border:1px dashed var(--line);color:var(--muted);border-radius:12px;text-align:center}
+.msg.coach{border-color:var(--amber);color:#f6d38e}
+.msg.coach b{color:var(--amber)}
+.typing{display:flex;gap:5px;align-items:center;padding:13px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bounce 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.sugg{padding:8px 14px 0;border-top:1px solid var(--line)}
+.sugg summary{font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);cursor:pointer;padding:4px 0}
+.chipwrap{display:flex;gap:7px;flex-wrap:wrap;padding:6px 0 8px;max-height:150px;overflow:auto}
+.chip{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:6px 12px;font-size:13.5px;text-align:left;transition:all .15s}
+.chip:hover:not(:disabled){border-color:var(--teal2);background:#243532}
+.chip.used{opacity:.55;border-style:dashed}
+.chip.risky{border-color:rgba(255,123,92,.5);color:var(--coral2)}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+#form{display:flex;gap:8px;padding:10px 14px 12px}
+#q{flex:1;min-width:0;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;font-size:16px}
+#q:focus-visible{border-color:var(--teal2);outline-offset:1px}
+.endbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px 12px;font-size:13px;color:var(--muted)}
+
+/* plan */
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,34px) clamp(14px,2.4vw,28px) 48px}
+.wrap h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 18px}
+.plan{display:grid;grid-template-columns:minmax(300px,.8fr) 1.2fr;gap:22px;align-items:start}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;cursor:grab}
+.fact:active{cursor:grabbing}
+.fact .l{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--teal2)}
+.fact .t{font-weight:800}
+.fact .q{font-size:13.5px;color:var(--muted);margin:2px 0 6px}
+.fact.used{opacity:.5}
+.fact .row{margin:0}
+.sheet{background:var(--cream);color:#2a241d;border-radius:20px;padding:clamp(16px,2.4vw,28px);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.sheet h2{font-size:26px;color:#0a4f4e}
+.sheet .co{font-size:13px;color:#6a5e4d;margin-bottom:12px}
+.zone{margin-top:14px}
+.zone h3{font-size:16px;color:#0a4f4e;display:flex;justify-content:space-between;align-items:baseline}
+.zone h3 small{font:600 12px var(--sans);color:#6a5e4d}
+.drop{min-height:60px;margin-top:6px;border:2px dashed #c7b99f;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;transition:.15s}
+.drop.over{border-color:var(--teal);background:#e9f3ee}
+.drop .ph{color:#7a6d59;font-size:13.5px}
+.item{display:flex;gap:8px;align-items:flex-start;background:#fff8ea;border:1px solid #d9cbb0;border-radius:10px;padding:6px 10px;font-size:14px}
+.item b{color:#0a4f4e}
+.item button{margin-left:auto;border:0;background:none;color:#8a2f1a;font-weight:800;padding:0 4px}
+.auto{font-size:14.5px;background:#e6f1ec;border-radius:10px;padding:8px 12px;color:#0a3a39}
+.step{display:grid;grid-template-columns:1fr 150px 140px auto;gap:6px;align-items:center}
+.step input,.step select{background:#fff;color:#2a241d;border:1px solid #cdbfa5;border-radius:9px;padding:7px 8px;font-size:14px;min-width:0;width:100%}
+.step button{border:0;background:none;color:#8a2f1a;font-weight:800;font-size:18px}
+.sheet .btn.add{background:transparent;color:#0a4f4e;border:1.5px solid #0a4f4e;margin-top:8px}
+.sheet :focus-visible{outline-color:var(--teal)}
+.fin{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+
+/* debrief */
+.dgrid{display:grid;grid-template-columns:260px 1fr;gap:22px;margin:18px 0}
+.ring{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:center}
+.ring svg{width:170px;height:170px}
+.ring .grade{font-family:var(--serif);font-size:22px;font-weight:800;margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile2{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.tile2 label{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.tile2 .v{font-family:var(--serif);font-size:30px;font-weight:800}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:14px}
+.card h3{font-size:20px;margin-bottom:8px}
+.card blockquote{margin:6px 0;padding:8px 12px;border-left:4px solid var(--teal2);background:rgba(14,111,108,.18);border-radius:0 10px 10px 0}
+.card blockquote.c{border-color:var(--coral);background:rgba(255,123,92,.1)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cut{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.cut:first-of-type{border-top:0}
+.cut .n{color:var(--coral2);font-weight:800;min-width:46px}
+.cut .d{color:var(--muted);font-size:13px}
+svg.curve text{fill:var(--muted);font-size:11px;font-family:var(--sans)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:4px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.cov{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:14px}
+.cov div{padding:3px 0;border-bottom:1px solid var(--line)}
+.cov .ok{color:var(--ok)}.cov .no{color:var(--coral2)}
+footer{padding:22px;text-align:center;color:var(--muted);font-size:13.5px}
+footer a{color:var(--teal2)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--cream);color:var(--ink);font-weight:700;padding:9px 16px;border-radius:12px;z-index:50}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
+  .pc{flex-direction:row;flex-wrap:wrap}
+  .room{grid-template-columns:1fr;grid-template-areas:"top" "chat" "map";height:auto}
+  .chatpane{height:min(70dvh,560px)}
+  .lmap{overflow:visible}
+  .plan{grid-template-columns:1fr}
+  .dgrid{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr}
+  .honest{display:none}
+}
+@media (max-width:560px){
+  .tile{aspect-ratio:16/9}
+  .msg{max-width:90%}
+  .step{grid-template-columns:1fr 1fr}
+  .step input.tx{grid-column:1/-1}
+  .chipwrap{max-height:84px}
+  .pc .pf{height:120px;width:100%}.pc .pf svg{height:112px}
+  .pc{display:flex;flex-direction:column}
+  .map{grid-template-columns:1fr 1fr}
+  .cov{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="home" aria-label="Discovery Call Sim, back to start">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0e6f6c"/><path d="M8 12a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-5l-5 4v-4a4 4 0 0 1-2-3.5z" fill="#ff7b5c"/></svg>
+    Discovery Call Sim
+  </button>
+  <span class="honest">Rules-based simulator. Not an AI model. Runs in your browser.</span>
+</header>
+
+<main>
+<section id="start" class="start" aria-labelledby="h1">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Practice the hardest 20 minutes in sales engineering</div>
+      <h1 id="h1">Run the call.<br>Find the <em>pain</em>.<br>Earn the trust.</h1>
+      <p class="lead">Three fictional customers hide their real problems, budget owners and constraints until you ask well. Type your own questions or tap suggestions.</p>
+    </div>
+    <div class="demo" aria-hidden="true">
+      <div class="bar"><span>Trust</span><div class="meter"><i></i></div><span class="tag c">live</span></div>
+      <div class="bub you">What part of dispatch hurts most right now?</div>
+      <div class="bub them">Honestly? Everything runs on spreadsheets and phone calls.</div>
+      <div class="bub you">So loads change and nobody downstream hears about it?</div>
+      <div class="bub them">Yes. That is exactly it. We miss delivery windows.</div>
+      <div class="chips"><span class="tag">Pain found</span><span class="tag">+8 active listening</span></div>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="fine">
+    <span><b>Fill the map:</b> pain, impact, people, decision, success, timeline, budget, risks.</span>
+    <span><b>Then:</b> build a one-page success plan and get a scored debrief.</span>
+    <span><b>Facts are shuffled</b> every run. Nothing leaves your browser.</span>
+  </div>
+</section>
+
+<section id="call" class="room" hidden aria-label="Discovery call">
+  <div class="ltop">
+    <div class="tile" id="tile">
+      <div class="tile-top"><span class="pill rec">SIMULATED CALL</span><span class="pill" id="clock">20:00</span></div>
+      <div class="selfview" aria-hidden="true">You</div>
+      <div id="face" style="display:contents"></div>
+      <div class="nameplate"><b id="pName"></b><span id="pRole"></span></div>
+      <div class="moodl" id="moodl">Neutral</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><label>Trust</label><div class="v" id="tr-v">40</div><div class="bar2"><i id="tr-bar"></i></div><span class="dlt" id="dlt"></span></div>
+      <div class="stat"><label>Time left</label><div class="v" id="tm-v">20:00</div><div class="bar2"><i id="tm-bar"></i></div></div>
+    </div>
+    <div class="coachrow"><span class="sw"><input type="checkbox" id="coach" aria-label="Coach whisper"><i></i></span><label for="coach">Coach whisper (one-line nudge after each turn)</label></div>
+  </div>
+  <div class="lmap">
+    <div class="maphead"><h3>Discovery map</h3><span id="mapcount">0 / 8</span></div>
+    <div class="map" id="map"></div>
+  </div>
+  <div class="chatpane">
+    <div class="chathead"><span id="chatinfo"></span><span id="typingLabel" aria-hidden="true"></span></div>
+    <div id="log" role="log" aria-live="polite" aria-label="Call transcript"></div>
+    <details class="sugg" open><summary>Suggested questions</summary><div class="chipwrap" id="chips"></div></details>
+    <form id="form" autocomplete="off">
+      <input id="q" type="text" maxlength="280" placeholder="Ask a question, or paraphrase what you heard..." aria-label="Your question">
+      <button class="btn teal" id="send" type="submit">Send</button>
+    </form>
+    <div class="endbar"><span id="hint">Open questions earn trust. Pitching early burns it.</span><button class="btn pri sm" id="endbtn" type="button">End call and build the plan</button></div>
+  </div>
+</section>
+
+<section id="plan" hidden><div class="wrap" id="planwrap"></div></section>
+<section id="debrief" hidden><div class="wrap" id="debwrap"></div></section>
+</main>
+<footer>Fictional companies and people. A rules-based simulator, not an AI model. Data stays in your browser. Built by <a href="https://www.linkedin.com/in/gustavo-freitas-69b93910b/" target="_blank" rel="noopener">Gustavo Freitas</a></footer>
+
+<script>
+"use strict";
+/* ===== helpers ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const qs=new URLSearchParams(location.search);
+let seedCounter=qs.get('seed')?+qs.get('seed'):(Date.now()%1e9);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ===== slots ===== */
+const SL=[
+ {k:'pain',label:'Pain',w:8,q:"What's the part of this that hurts most right now?"},
+ {k:'impact',label:'Impact ($ / hours)',w:8,q:"What does that cost you in hours or dollars each month?"},
+ {k:'stakeholders',label:'Stakeholders',w:5,q:"Who else feels this day to day?"},
+ {k:'decision',label:'Decision process',w:6,q:"Walk me through how a decision like this gets made. Who signs off?"},
+ {k:'success',label:'Success criteria',w:6,q:"If this worked perfectly, how would you measure it?"},
+ {k:'timeline',label:'Timeline',w:4,q:"What date does this have to be done by, and what drives it?"},
+ {k:'budget',label:'Budget',w:4,q:"What range have you set aside for this?"},
+ {k:'risk',label:'Risks / constraints',w:4,q:"What's got in the way of fixes like this before?"}
+];
+const SLK=Object.fromEntries(SL.map(s=>[s.k,s]));
+const REQ={decision:['pain'],success:['pain'],budget:['impact']};
+
+/* ===== personas ===== */
+const PERSONAS=[
+{id:'dana',name:'Dana Whitlock',first:'Dana',role:'VP of Operations',company:'Brightwell Freight',domain:'Regional trucking and logistics',
+ quirk:'Skeptical. Burned by two vendors. Hates being pitched.',diff:'Hard',time:20,start:22,
+ look:{skin:'#c98f6b',hair:'#23160f',cloth:'#0b3a39',glasses:true,style:'short'},
+ tr:{pitch:1.6,par:1.5,jarg:1.2,stack:1,pricing:5,long:45},
+ gates:{pain:30,impact:46,stakeholders:40,decision:56,success:42,timeline:38,budget:62,risk:52},
+ gen(r){const ri=(a,b)=>a+Math.floor(r()*(b-a+1)),pk=a=>a[Math.floor(r()*a.length)];
+  const hrs=ri(22,40),claims=ri(14,26),per=ri(420,780),money=Math.round(claims*per/1000),disp=ri(9,16);
+  const cfo=pk(['Helen Park','Marcus Vale','Ines Duarte','Owen Marsh']);const ot=ri(78,86),ot2=ot+ri(8,12);
+  const date=pk(['Oct 6','Oct 13','Oct 20','Nov 3']);const b1=ri(30,45),b2=b1+ri(10,20);
+  return{people:[{name:cfo,role:'CFO'}],owner:cfo,facts:{
+   pain:{vague:"Dispatch is... stretched. Lots of juggling right now.",full:"Dispatch runs on spreadsheets and phone calls. A load changes and nobody downstream hears, so we miss delivery windows.",tag:"Dispatch on spreadsheets"},
+   impact:{vague:"It adds up. Hard to put a number on it.",full:`About ${hrs} dispatcher hours a week re-keying, plus roughly ${claims} late-delivery claims a month. That's around $${money}k a month.`,tag:`$${money}k/mo + ${hrs} h/wk`},
+   stakeholders:{vague:"A few teams touch it.",full:`${disp} dispatchers, the warehouse leads, and finance for claims. The drivers live with whatever we pick.`,tag:"Dispatch, warehouse, finance, drivers"},
+   decision:{vague:"We have a process. It's not quick.",full:`A pilot clears my ops review, then ${cfo}, our CFO, signs anything over $25k. IT gets a veto on integrations.`,tag:`${cfo} (CFO) signs over $25k`},
+   success:{vague:"Fewer fires, I guess.",full:`On-time delivery from ${ot}% to ${ot2}% within 90 days, and dispatch re-keying cut in half.`,tag:`On-time ${ot}% to ${ot2}%`},
+   timeline:{vague:"Sooner is better. Not forever.",full:`Peak season starts ${date}. Anything not live two weeks before is dead to me.`,tag:`Live 2 wks before ${date}`},
+   budget:{vague:"There's money if it's justified.",full:`We set aside $${b1}-${b2}k this year. I'd rather you tell me what it takes than the other way round.`,tag:`$${b1}-${b2}k`},
+   risk:{vague:"We've been here before.",full:"The last vendor took nine months to integrate and drivers ignored the app. IT also freezes new integrations during peak.",tag:"Past vendor failed; IT freeze"}}}},
+ lines:{greet:"Hi. I have about twenty minutes. What's this about?",
+  deflect:["I'm not going to get into that yet.","Ask me something else first.","We'll see. Why do you ask?"],
+  pitch:["Hold on. You haven't asked what's broken and you're already selling.","I've sat through that deck twice. Ask about my problem first.","Not yet. Show me you listened first."],
+  jargon:["That's brochure language. What does it mean for my trucks?","Plain English, please."],
+  leading:["Don't put words in my mouth.","I'll decide what I think, thanks."],
+  stacked:["That's a lot at once. One at a time.","Pick one. I'll take the first."],
+  unknown:["Not sure what you're asking.","Can you be more specific?"],
+  repeat:["I already told you that.","Same answer as before."],
+  tooEarly:["Numbers come after you understand the problem.","A budget before you know what it costs me?"],
+  early:["We're not there yet. Problem first.","Too early for that. What's the problem?"],
+  rapport:["Sure. Go ahead.","Fine. You have my time."],
+  filler:["...Was there a question?","Okay. And?"],
+  ackPar:["Yes. Finally, someone listening.","Right. That's it exactly."],goOn:["Go on."],meh:["Mm. Sure."],
+  endLow:"I have another meeting. Send me an email.",endTime:"That's my time. Email me next steps.",endNeutral:"Okay. We're done here."}},
+{id:'priya',name:'Priya Nair',first:'Priya',role:'IT Manager',company:'Larkspur Dental Group',domain:'Multi-clinic dental practice',
+ quirk:'Friendly but vague. Ask for a specific example.',diff:'Medium',time:20,start:60,needSpec:true,
+ look:{skin:'#a8704b',hair:'#1a1210',cloth:'#7a3b2e',glasses:false,style:'bob'},
+ tr:{pitch:.7,par:1.2,jarg:1.6,stack:1.6,pricing:4,long:55},
+ gates:{pain:15,impact:30,stakeholders:25,decision:36,success:26,timeline:25,budget:42,risk:36},
+ gen(r){const ri=(a,b)=>a+Math.floor(r()*(b-a+1)),pk=a=>a[Math.floor(r()*a.length)];
+  const clinics=pk([9,11,12,14]),ns=ri(35,70),rev=ri(110,190),money=Math.round(ns*4*rev/1000),hrs=ri(25,45);
+  const partner=pk(['Dr. Amal Reyes','Dr. Jonas Berg','Dr. Mei Castellanos']),om=pk(['Gwen','Luca','Noor']);
+  const rate=ri(11,17),rate2=rate-ri(5,7);const date=pk(['Feb 3','Mar 10','Apr 7','May 5']);const b=pk([20,25,30,35]);
+  return{people:[{name:partner,role:'Practice partner'},{name:om,role:'Office manager'}],owner:partner,facts:{
+   pain:{vague:"Oh, you know. Scheduling is a bit clunky, but it mostly works.",full:"Last week one clinic had three double-booked chairs. Front desks still call patients by hand to remind them, and half don't pick up.",tag:"Manual reminders, double-booking"},
+   impact:{vague:"Probably a fair bit? I'd have to look.",full:`Around ${ns} no-shows a week across ${clinics} clinics, about $${rev} a slot. That's near $${money}k a month, plus ${hrs} desk hours on reminder calls.`,tag:`$${money}k/mo + ${hrs} h/wk`},
+   stakeholders:{vague:"Oh, lots of people! Front desks, the doctors...",full:`Front desk leads in each clinic use it daily. ${om}, the office manager, runs the process, and ${partner} cares about revenue.`,tag:`Front desks, ${om}, ${partner}`},
+   decision:{vague:"I think it goes to the partners? I'd have to check.",full:`I recommend, ${partner} approves. Anything over $20k goes to a partner vote at the monthly meeting.`,tag:`${partner} approves; partner vote`},
+   success:{vague:"Just... smoother? Happier front desks.",full:`No-show rate from ${rate}% to under ${rate2}%, and no double bookings for a whole month.`,tag:`No-shows ${rate}% to <${rate2}%`},
+   timeline:{vague:"Sometime this year, I think.",full:`We open clinic number ${clinics+1} on ${date}. I'd love it running there first.`,tag:`Live for ${date} opening`},
+   budget:{vague:"Someone mentioned a number once. I don't remember.",full:`${partner} said something under $${b}k to start. I'd confirm it, but that's the ballpark.`,tag:`Under $${b}k to start`},
+   risk:{vague:"There's some compliance stuff. Probably fine.",full:"Anything touching patient data needs a privacy review, about six weeks. And the front desks are tired of new tools.",tag:"Privacy review (~6 wks); change fatigue"}}}},
+ lines:{greet:"Hi! Thanks for making time. Happy to chat about whatever helps.",
+  deflect:["Hm, I'm not sure how to explain it. Maybe an example would help?","It's hard to say in general. Ask me about a specific time?","Oh, I'd need a concrete case to answer that."],
+  pitch:["Oh. Okay... that sounds nice, but I'm not sure how it fits yet.","Sorry, I'm lost. What does that mean for us?"],
+  jargon:["Sorry, that went over my head. Can you say it simply?","I'm not sure what that means. Plain words?"],
+  leading:["Hm, I wouldn't say it like that.","Well... maybe? I'm not sure."],
+  stacked:["Oh, that's a lot of questions! Let me answer the first.","Sorry, I lost track. I'll take the first one."],
+  unknown:["Sorry, I'm not sure what you mean.","Could you ask that another way?"],
+  repeat:["Like I said before. I'm happy to repeat it though!","We covered that, I think."],
+  tooEarly:["Oh, numbers? I'm not sure yet. Let's talk about the problem first?"],
+  early:["Hmm, we haven't really got to that part. What's the problem again?"],
+  rapport:["Of course! Go ahead."],
+  filler:["Sorry, was that a question?","Uh huh... go on?"],
+  ackPar:["Yes! That's exactly it.","Right, you got it."],goOn:["What else would you like to know?"],meh:["Mm-hm, I guess."],
+  endLow:"I'm sorry, I need to get back to a clinic. Can you email me?",endTime:"Oh, that's time. Email me what we talked about?",endNeutral:"Okay, thanks. We'll leave it there."}},
+{id:'tom',name:'Tom Brandt',first:'Tom',role:'Chief Financial Officer',company:'Copperline Foods',domain:'Food manufacturing, three plants',
+ quirk:'Rushed. Only 15 minutes. Wants numbers and brevity.',diff:'Medium',time:15,start:38,
+ look:{skin:'#e0b08a',hair:'#8a8a88',cloth:'#2d3b55',glasses:false,style:'short',tie:true},
+ tr:{pitch:1.2,par:1,jarg:1.4,stack:1.3,pricing:2,long:22},
+ gates:{pain:26,impact:34,stakeholders:42,decision:46,success:36,timeline:36,budget:38,risk:50},
+ gen(r){const ri=(a,b)=>a+Math.floor(r()*(b-a+1)),pk=a=>a[Math.floor(r()*a.length)];
+  const days=ri(8,11),tgt=ri(4,5),hrs=ri(120,200),loss=ri(80,190),ap=ri(6,11);
+  const ceo=pk(['Lena Moraes','Victor Hale','Ruth Adeyemi']);const date=pk(['Jan 12','Jan 26','Feb 9']);const b=pk([60,75,90,120]);
+  return{people:[{name:ceo,role:'CEO'}],owner:ceo,facts:{
+   pain:{vague:"Month-end. It drags.",full:"Month-end close. Invoice matching is manual across three plants, so everything waits on AP.",tag:"Manual invoice matching"},
+   impact:{vague:"Enough that I care.",full:`About ${hrs} hours per close and ${days} days to close. We lose roughly $${loss}k a year in missed early-pay discounts and late fees.`,tag:`$${loss}k/yr + ${hrs} h/close`},
+   stakeholders:{vague:"AP, mostly. Others.",full:`AP team of ${ap}, the plant controllers, and the external auditors. I don't want them in the weeds.`,tag:`AP (${ap}), controllers, auditors`},
+   decision:{vague:"I have a say. Not the only one.",full:`I own it. Over $50k goes to ${ceo}, our CEO, and the audit committee wants to see payback.`,tag:`${ceo} (CEO) over $50k`},
+   success:{vague:"Faster. Cleaner.",full:`Close in ${tgt} days instead of ${days}, and payback under 12 months.`,tag:`Close ${days} to ${tgt} days; <12 mo payback`},
+   timeline:{vague:"Soon-ish. Audit's coming.",full:`Audit fieldwork starts ${date}. I want it live the quarter before.`,tag:`Live before ${date} audit`},
+   budget:{vague:"I have a number. Depends on the payback.",full:`$${b}k is earmarked if payback is under 12 months. Don't make me guess the rest.`,tag:`$${b}k if payback <12 mo`},
+   risk:{vague:"There's an ERP thing.",full:"The ERP upgrade lands in spring and I won't touch anything it depends on. Auditors will also ask where the data lives.",tag:"ERP upgrade freeze; data location"}}}},
+ lines:{greet:"I have fifteen minutes, so be quick. Go.",
+  deflect:["Not now.","Skip that. Next.","I'll get to it. Keep moving."],
+  pitch:["I didn't ask for a pitch. What do you need from me?","Save the features. Ask me something."],
+  jargon:["Buzzwords cost me time. Say it plainly.","Meaning what, in dollars?"],
+  leading:["Don't tell me what I think. Ask.","That's a loaded question."],
+  stacked:["Too many questions. First one only.","One question. I'll take the first."],
+  unknown:["Unclear. Rephrase.","What are you asking?"],
+  repeat:["I just told you.","Asked and answered."],
+  tooEarly:["Show me you understand the cost first, then we talk budget."],
+  early:["Premature. Cover the problem first."],
+  rapport:["Fine. Questions."],
+  filler:["Clock's running. Question?","Is that a question?"],
+  ackPar:["Correct.","Right. Moving on."],goOn:["Next."],meh:["Sure."],
+  endLow:"I have to jump. Email me.",endTime:"Time. Email me the summary.",endNeutral:"That's all I can give you."}}
+];
+
+/* ===== face ===== */
+const MOOD={warm:{l:'Warming up',ring:'#35bfb1',txt:'#7fe0d4',b:[[66,80,90,76],[110,76,134,80]],m:'M80 128 Q100 150 120 128',blush:.35},
+ neutral:{l:'Neutral',ring:'#bdb19b',txt:'#f5ebd8',b:[[66,78,90,78],[110,78,134,78]],m:'M86 131 Q100 136 114 131',blush:0},
+ guarded:{l:'Guarded',ring:'#f2b54a',txt:'#f2b54a',b:[[66,76,90,81],[110,81,134,76]],m:'M86 134 Q100 128 114 134',blush:0},
+ impatient:{l:'Impatient',ring:'#ff7b5c',txt:'#ffa48d',b:[[66,74,90,84],[110,84,134,74]],m:'M84 135 L116 131',blush:0},
+ shut:{l:'Closing off',ring:'#8d8578',txt:'#bdb19b',b:[[66,74,90,84],[110,84,134,74]],m:'M86 140 Q100 124 114 140',blush:0}};
+function faceSVG(P,mood){const L=P.look,M=MOOD[mood]||MOOD.neutral;
+ const hair=L.style==='bob'?`<path d="M54 100 Q50 40 100 38 Q150 40 146 100 L146 140 Q138 148 132 140 L132 90 Q100 70 68 90 L68 140 Q62 148 54 140Z" fill="${L.hair}"/>`:`<path d="M58 88 Q56 44 100 42 Q144 44 142 88 Q130 66 100 66 Q70 66 58 88Z" fill="${L.hair}"/>`;
+ const back=L.style==='bob'?`<path d="M52 150 Q50 40 100 36 Q150 40 148 150Z" fill="${L.hair}"/>`:'';
+ const gl=L.glasses?`<g fill="none" stroke="#e9dcc0" stroke-width="2.4"><rect x="62" y="82" width="30" height="22" rx="8"/><rect x="108" y="82" width="30" height="22" rx="8"/><path d="M92 92h16"/></g>`:'';
+ const tie=L.tie?`<path d="M100 160 l-7 12 7 28 7-28z" fill="#ff7b5c"/>`:'';
+ return `<svg class="face" viewBox="0 0 200 200" role="img" aria-label="${esc(P.name)}, mood: ${M.l}">
+ ${back}<path d="M20 200 Q24 160 70 154 L130 154 Q176 160 180 200Z" fill="${L.cloth}"/>${tie}
+ <path d="M86 150 h28 v14 q-14 8-28 0z" fill="${L.skin}"/>
+ <ellipse cx="100" cy="102" rx="43" ry="52" fill="${L.skin}"/>${hair}
+ <circle cx="76" cy="116" r="9" fill="#ff7b5c" opacity="${M.blush}"/><circle cx="124" cy="116" r="9" fill="#ff7b5c" opacity="${M.blush}"/>
+ <g class="eyes" fill="#1b1410"><circle cx="78" cy="94" r="4.6"/><circle cx="122" cy="94" r="4.6"/></g>
+ <g stroke="${L.style==='bob'?'#1a1210':L.hair==='#8a8a88'?'#5d5d5b':L.hair}" stroke-width="4" stroke-linecap="round"><path d="M${M.b[0][0]} ${M.b[0][1]} L${M.b[0][2]} ${M.b[0][3]}"/><path d="M${M.b[1][0]} ${M.b[1][1]} L${M.b[1][2]} ${M.b[1][3]}"/></g>
+ ${gl}<path d="M100 98 l-4 14 h8" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2.4" stroke-linecap="round"/>
+ <path d="${M.m}" fill="none" stroke="#2a130e" stroke-width="4" stroke-linecap="round"/></svg>`}
+
+/* ===== analysis ===== */
+const STOP=new Set('about after again also because been before being could does doing from have having here into just like more most much only other over said same should some such than that them then there these they this those very what when where which while will with would your you are and the for was were been its our not but can how why who tell'.split(' '));
+const stem=w=>w.replace(/(ing|ed|es|s)$/,'');
+const content=s=>(s.toLowerCase().match(/[a-z']{4,}/g)||[]).filter(w=>!STOP.has(w)).map(stem);
+const RX={
+ pain:/\b(problems?|challenges?|struggl\w*|pain|frustrat\w*|issues?|biggest|not working|isn't working|trouble|hurts?|going on|bothering|hardest|what's broken|difficult|breaking|wrong|slow)\b/,
+ impact:/(\b(costs?|costing|impact|how many|how often|hours?|per (week|month|day|year)|quantif\w*|lose|losing|lost|revenue|dollars?|money|expens\w*|affect\w*|consequences?|what happens if|waste\w*|each month|a month|a week)\b|\$)/,
+ stakeholders:/\b(who else|who (is|are|'s) (involved|affected|impacted|using)|stakeholders?|who uses|who owns|which teams?|who's on|who would use|who feels|involved|day to day)\b/,
+ decision:/\b(decisions?|decide|decides|approv\w*|sign.?off|sign|procurement|buying (process|committee)|evaluat\w*|budget owner|who signs|final say|green.?light|purchas\w*)\b/,
+ success:/\b(success|good look like|measure|metrics?|kpis?|goals?|outcomes?|ideal|what would a win|works? perfectly|defin\w+)\b/,
+ timeline:/\b(when|deadline|timeline|by when|quarter|how soon|urgen\w*|time ?frame|launch|go.live|date|before)\b/,
+ risk:/\b(risks?|concerns?|worr\w*|blockers?|obstacles?|hesita\w*|afraid|tried before|go wrong|objections?|burned|stop (this|us)|constraints?|dependenc\w*|reservations?|held back|last time|in the way)\b/,
+ pricing:/\b(budget|price|pricing|quote|afford|spend|invest(ment)?|ballpark|licen[sc]e|set aside|range|earmark\w*)\b/,
+ pitch:/\b(we (offer|provide|have|can|do|built|specialize|help)|our (product|platform|solution|tool|software|system|service|features?)|let me (show|tell you about|demo)|demo|features?|best.in.class|market.leading|we're the)\b/,
+ jargon:/\b(synerg\w*|leverag\w*|paradigm|holistic|end.to.end|scalab\w*|best.of.breed|seamless\w*|robust|ecosystem|digital transformation|disrupt\w*|value.add|low.hanging|move the needle|bandwidth|operationali[sz]\w*|north star|enterprise.grade|ai.powered|turnkey|streamlin\w*|actionable insights)\b/,
+ leading:/\b(don't you (think|agree|want|feel)|wouldn't you (agree|say|like|want)|isn't it (true|fair|obvious)|you'd (probably|surely) want|you must|surely|obviously|everyone knows)\b/,
+ para:/^(so|it sounds like|sounds like|if i (understand|hear)|what i'm hearing|let me (make sure|check|play)|to (confirm|make sure|recap)|just to (confirm|check|make sure)|in other words|you're saying)\b/,
+ rapport:/\b(thanks|thank you|appreciate|nice to meet|good (morning|afternoon)|hi|hello|hey)\b/,
+ spec:/\b(example|last time|specific\w*|walk me through|for instance|how many|how often|which|recent\w*|yesterday|last week|exactly|typical\w*|tell me about a)\b/
+};
+const KEYS=['pain','impact','stakeholders','decision','success','timeline','risk','pricing'];
+function analyse(raw){
+ const text=raw.trim(),t=' '+text.toLowerCase().replace(/[‘’]/g,"'")+' ';
+ const words=text.split(/\s+/).filter(Boolean).length,a={text,words,intents:[]};
+ const idx={};KEYS.forEach(k=>{const i=t.search(RX[k]);if(i>=0)idx[k]=i});
+ if(idx.pricing!==undefined&&/\b(budget|pricing|price|afford|spend|invest|quote|range|set aside)\b/.test(t)&&!/\bcost(s|ing)? (you|your|the)|per (week|month|day)|\bhours\b/.test(t)){idx.pricing=-1}
+ a.intents=Object.keys(idx).sort((x,y)=>idx[x]-idx[y]);
+ if(!a.intents.length&&/(tell me (about|more)|walk me through|how do you currently|day.to.day|how does that work)/.test(t))a.intents=['pain'];
+ a.primary=a.intents[0]||null;
+ const lead=t.trim().replace(/^(so|and|okay|ok|well|right)[, ]+/,'');
+ a.open=/^(what|how|why|tell|walk|describe|help|where|who|which|when|could you (tell|walk|explain|describe)|can you (tell|walk|explain|describe|share)|talk me)/.test(lead);
+ a.closed=!a.open&&/^(do|does|did|is|are|was|were|have|has|can|could|will|would|should|isn't|aren't|don't|wouldn't)\b/.test(lead);
+ a.specific=RX.spec.test(t);a.pitch=RX.pitch.test(t);a.jargon=RX.jargon.test(t);a.leading=RX.leading.test(t);
+ a.rapport=RX.rapport.test(t.slice(0,40));
+ const q=(text.match(/\?/g)||[]).length,wh=(t.match(/\b(what|how|why|when|who|which|where)\b/g)||[]).length;
+ a.stacked=q>=2||wh>=3||a.intents.filter(k=>k!=='pricing').length>=3;
+ a.para=RX.para.test(t.trim());
+ a.filler=!a.para&&!a.intents.length&&(/^(ok|okay|great|cool|interesting|got it|right|sure|um+|uh+|yeah|yes|no|nice|awesome|mhm+|hmm+|i see)[.! ]*$/.test(t.trim())||(words<=3&&!/\?/.test(text)&&!a.rapport));
+ a.rapportOnly=a.rapport&&!a.intents.length&&!a.para&&words<=9;
+ return a}
+
+/* ===== state ===== */
+let S=null;
+function newGame(pid){
+ const P=PERSONAS.find(p=>p.id===pid);const seed=seedCounter++;const r=mulberry(seed*2654435761>>>0);
+ const g=P.gen(r);
+ S={P,seed,facts:g.facts,people:g.people,owner:g.owner,r,trust:P.start,time:P.time,turn:0,mood:'neutral',
+  slots:Object.fromEntries(SL.map(s=>[s.k,{status:'empty',turn:0}])),log:[],curve:[{n:0,t:P.start,flag:null}],lastReply:'',busy:false,ended:null,coach:$('#coach').checked,
+  used:new Set(),rapportDone:false,rep:{},plan:{problem:[],metrics:[],steps:[]},impatient:false};
+ S.mood=moodOf();
+}
+const pick=a=>a[Math.floor(S.r()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function moodOf(){if(S.trust<12)return'shut';if((S.impatient||S.time<=4)&&S.trust<62)return'impatient';if(S.trust<35)return'guarded';if(S.trust<62)return'neutral';return'warm'}
+const found=()=>SL.filter(s=>S.slots[s.k].status==='found').length;
+
+/* ===== turn engine ===== */
+const PEN_LABEL={pitch:'Pitched before they felt heard',pitchLate:'Feature pitch instead of a question',jargon:'Jargon',leading:'Leading question',stacked:'Stacked questions',pricing:'Price probe before the impact was clear',filler:'Filler with no question',long:'Question too long for this customer',repeat:'Asked something already answered'};
+const COACH={pitch:"Cut the pitch. Ask about their problem first.",pitchLate:"Hold the features. Ask, then listen.",jargon:"Drop the jargon. Use their words.",leading:"Don't lead. Ask open questions.",stacked:"One question at a time.",pricing:"Too early for price. Quantify the impact first.",filler:"Filler burns the clock. Ask or paraphrase.",long:"Shorter. They are watching the clock.",repeat:"Already covered. Move to a new area."};
+function trustDelta(a){
+ const P=S.P,T=P.tr,d={total:0,pen:[],good:[]};
+ const add=(v,code,good)=>{d.total+=v;(good?d.good:d.pen).push({code,v:Math.round(v)})};
+ const slotK=a.primary==='pricing'?'budget':a.primary;
+ const repeat=slotK&&S.slots[slotK].status==='found'&&!a.para;
+ if(a.rapport&&!S.rapportDone&&S.turn===0)add(3,'rapport',true);
+ if(a.pitch)add(-(S.slots.pain.status==='found'?5:10)*T.pitch,S.slots.pain.status==='found'?'pitchLate':'pitch');
+ else if(a.para){const ov=overlap(a.text);a.overlap=ov;ov>=2?add(8*T.par,'listening',true):add(1,'echo',true)}
+ else if(a.primary&&!a.filler){add(a.open?4:a.specific?3:1,a.open?'open':'closed',true);if(a.open&&a.primary==='impact')add(2,'quantify',true)}
+ if(a.jargon)add(-4*T.jarg,'jargon');
+ if(a.leading)add(-5,'leading');
+ if(a.stacked&&!a.para)add(-4*T.stack,'stacked');
+ if(a.primary==='pricing'&&S.slots.impact.status!=='found')add(-T.pricing,'pricing');
+ if(a.words>T.long)add(-3,'long');
+ if(a.filler)add(-2,'filler');
+ if(repeat){S.rep[slotK]=(S.rep[slotK]||0)+1;if(S.rep[slotK]>=1)add(-2,'repeat')}
+ d.total=Math.round(d.total);return d}
+function overlap(text){const a=new Set(content(text)),b=new Set(content(S.lastReply));let n=0;a.forEach(w=>{if(b.has(w))n++});return n}
+function costOf(a,d){let c=a.pitch?2.5:a.para?1:a.rapportOnly?.5:a.open?1.5:1;if(d.pen.some(p=>['stacked','jargon','leading','long'].includes(p.code)))c+=1;return Math.round(c*2)/2}
+function lastHinted(){let best=null;SL.forEach(s=>{const x=S.slots[s.k];if(x.status==='hint'&&(!best||x.turn>=S.slots[best].turn))best=s.k});return best}
+function setFound(k){const sl=S.slots[k];sl.status='found';sl.turn=S.turn;sl.quote=S.facts[k].full;sl.tag=S.facts[k].tag;sl.trust=S.trust}
+function respond(a,d){
+ const P=S.P,L=P.lines,F=S.facts,out={text:'',found:null,hinted:null};
+ if(a.filler){out.text=pick(L.filler);return out}
+ if(a.rapportOnly){out.text=pick(L.rapport);return out}
+ if(a.pitch){out.text=pick(L.pitch);return out}
+ if(a.para){
+  if((a.overlap||0)>=2){const h=lastHinted();if(h){setFound(h);out.found=h;out.text=pick(L.ackPar)+' '+F[h].full}else out.text=pick(L.ackPar)+' '+pick(L.goOn)}
+  else out.text=pick(L.meh);return out}
+ let k=a.primary==='pricing'?'budget':a.primary;
+ if(!k){out.text=pick(L.unknown);return out}
+ const pre=a.stacked?pick(L.stacked)+' ':a.jargon?pick(L.jargon)+' ':a.leading?pick(L.leading)+' ':'';
+ const sl=S.slots[k];
+ if(sl.status==='found'){out.text=pick(L.repeat)+' '+F[k].full.split(/(?<=[.!?])\s/)[0];return out}
+ if(k==='budget'&&S.slots.impact.status!=='found'){out.text=pick(L.tooEarly);return out}
+ if((REQ[k]||[]).some(r=>S.slots[r].status!=='found')){out.text=pick(L.early);return out}
+ const eff=S.trust+(a.open?6:a.closed?-6:0),gate=P.gates[k]-(sl.status==='hint'?8:0);
+ const needSpec=P.needSpec&&!a.specific;
+ if(!needSpec&&eff>=gate){setFound(k);out.found=k;out.text=(a.stacked?pre:'')+F[k].full}
+ else if(sl.status==='empty'){sl.status='hint';sl.turn=S.turn;sl.quote=F[k].vague;sl.tag='partial';out.hinted=k;out.text=pre+F[k].vague}
+ else out.text=pre+pick(L.deflect);
+ return out}
+function coachLine(a,d){
+ if(S.ended)return'';
+ const pen=d&&d.pen[0];if(pen)return COACH[pen.code];
+ const h=lastHinted();
+ if(h)return S.P.needSpec?`They hinted at ${SLK[h].label.toLowerCase()}. Ask for a specific example, or paraphrase it back.`:`They hinted at ${SLK[h].label.toLowerCase()}. Paraphrase it back, or ask a warmer follow-up.`;
+ const order=['pain','impact','success','stakeholders','decision','timeline','risk','budget'];
+ const nx=order.find(k=>S.slots[k].status!=='found');
+ if(!nx)return"Map is full. End the call and build the plan.";
+ return`Next area: ${SLK[nx].label.toLowerCase()}. Try: "${SLK[nx].q}"`}
+
+/* ===== UI: start ===== */
+function buildStart(){
+ $('#cards').innerHTML=PERSONAS.map(P=>`<article class="pc"><div class="pf" style="background:radial-gradient(100% 100% at 50% 0%,${P.id==='dana'?'#1b6d69':P.id==='priya'?'#8a3f2d':'#2f4264'},#161411)">${faceSVG(P,'neutral')}</div>
+ <div class="body"><h3>${esc(P.name)}</h3><div class="role">${esc(P.role)}, ${esc(P.company)}</div><div class="quirk">${esc(P.quirk)}</div>
+ <div class="row"><span class="tag">${esc(P.domain)}</span><span class="tag c">${P.diff}</span><span class="tag">${P.time} min</span></div></div>
+ <button class="btn pri" data-start="${P.id}">Start call with ${esc(P.first)}</button></article>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(b)startCall(b.dataset.start)});
+$('#home').onclick=()=>show('start');
+function show(id){['start','call','plan','debrief'].forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0)}
+
+/* ===== UI: call ===== */
+const fmt=m=>{const s=Math.max(0,Math.round(m*60));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function startCall(pid){
+ newGame(pid);const P=S.P;
+ $('#pName').textContent=P.name;$('#pRole').textContent=P.role+', '+P.company;
+ $('#chatinfo').textContent=`Call with ${P.first} (fictional). ${P.domain}.`;
+ $('#log').innerHTML='';$('#q').value='';$('#q').disabled=false;$('#send').disabled=false;$('#endbtn').textContent='End call and build the plan';
+ const tbg=P.id==='dana'?['#1b6d69','#0b3a39']:P.id==='priya'?['#8a3f2d','#3a1a13']:['#2f4264','#141c2c'];
+ $('#tile').style.setProperty('--tbg1',tbg[0]);$('#tile').style.setProperty('--tbg2',tbg[1]);
+ buildChips();renderMap();updateStats();setMood();
+ show('call');
+ addMsg('sys',`Simulated call. ${esc(P.company)} and ${esc(P.first)} are fictional. Facts are shuffled every run.`,true);
+ typeThen(P.lines.greet,()=>{$('#q').focus({preventScroll:true})});
+}
+function addMsg(kind,text,html){const d=document.createElement('div');d.className='msg '+kind;
+ if(kind==='you'||kind==='them')d.innerHTML=`<span class="who">${kind==='you'?'You':esc(S.P.first)}</span>`+(html?text:esc(text));
+ else if(kind==='coach')d.innerHTML=`<b>Coach</b> ${esc(text)}`;
+ else d.innerHTML=html?text:esc(text);
+ const log=$('#log');log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+async function typeThen(text,cb){
+ S.busy=true;$('#send').disabled=true;
+ const ind=document.createElement('div');ind.className='msg them typing';ind.setAttribute('aria-label',`${S.P.first} is typing`);
+ ind.innerHTML=reduce?'<span style="font-size:13px;color:var(--muted)">typing...</span>':'<i></i><i></i><i></i>';
+ $('#log').appendChild(ind);$('#log').scrollTop=$('#log').scrollHeight;$('#typingLabel').textContent=S.P.first+' is typing...';
+ await wait(reduce?250:450+Math.min(text.length*14,1000));
+ ind.remove();$('#typingLabel').textContent='';addMsg('them',text);S.lastReply=text;
+ S.busy=false;if(!S.ended){$('#send').disabled=false}
+ if(cb)cb()}
+function buildChips(){
+ const c=$('#chips');c.innerHTML='';
+ SL.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=s.k;b.textContent=s.q;c.appendChild(b)});
+ const p=document.createElement('button');p.type='button';p.className='chip';p.dataset.k='par';p.textContent='Paraphrase what they just said';c.appendChild(p);
+ const x=document.createElement('button');x.type='button';x.className='chip risky';x.dataset.k='pitch';x.textContent="Let me tell you about our platform's features.";c.appendChild(x)}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||S.busy||S.ended)return;
+ const k=b.dataset.k;let text;
+ if(k==='par')text=mkPar();else text=b.textContent;
+ if(!text)return;ask(text,k)});
+function mkPar(){let s=(S.lastReply||'').split(/(?<=[.!?])\s+/)[0]||'';if(!s)return'';
+ s=s.replace(/\bI'm\b/gi,"you're").replace(/\bI've\b/gi,"you've").replace(/\bI\b/g,'you').replace(/\bwe're\b/gi,"you're").replace(/\bwe\b/gi,'you').replace(/\bour\b/gi,'your').replace(/\bmy\b/gi,'your').replace(/\bus\b/gi,'you').replace(/\bme\b/gi,'you');
+ const w=s.replace(/[.!?]+$/,'').split(/\s+/).slice(0,16).join(' ');
+ return`So what I'm hearing is that ${w.charAt(0).toLowerCase()+w.slice(1)}, right?`}
+function renderChips(){document.querySelectorAll('#chips .chip').forEach(b=>{const k=b.dataset.k;
+ if(k==='par'){b.disabled=!S.lastReply||S.turn===0&&false}
+ b.classList.toggle('used',S.used.has(k))})}
+function renderMap(){
+ $('#map').innerHTML=SL.map(s=>{const x=S.slots[s.k],cls=x.status;
+  const t=cls==='found'?x.tag:cls==='hint'?'Partial. Dig deeper':'Not yet uncovered';
+  const q=cls==='found'||cls==='hint'?`<div class="q" title="${esc(x.quote)}">"${esc(x.quote)}"</div>`:'';
+  return`<div class="cell ${cls}" aria-label="${s.label}: ${cls==='found'?'found. '+esc(x.tag):cls==='hint'?'partial':'not uncovered'}"><div class="l"><span>${s.label}</span><span>${cls==='found'?'FOUND':cls==='hint'?'HINT':''}</span></div><div class="t">${esc(t)}</div>${q}</div>`}).join('');
+ $('#mapcount').textContent=found()+' / 8 uncovered'}
+function updateStats(){
+ $('#tr-v').textContent=Math.round(S.trust);$('#tr-bar').style.width=S.trust+'%';
+ $('#tm-v').textContent=fmt(S.time);$('#clock').textContent=fmt(S.time);$('#tm-bar').style.width=(S.time/S.P.time*100)+'%'}
+function setMood(){const m=MOOD[S.mood];$('#face').innerHTML=faceSVG(S.P,S.mood);$('#moodl').textContent=m.l;
+ const t=$('#tile');t.style.setProperty('--ring',m.ring);t.style.setProperty('--ringtxt',m.txt)}
+function showDelta(v){const e=$('#dlt');e.textContent=(v>0?'+':v<0?'−':'±')+Math.abs(v);e.className='dlt show '+(v>0?'up':v<0?'dn':'');void e.offsetWidth}
+
+$('#form').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value;if(!v.trim()||S.busy||S.ended)return;$('#q').value='';ask(v,null)});
+$('#coach').addEventListener('change',e=>{if(!S)return;S.coach=e.target.checked;if(S.coach&&!S.ended&&S.turn>=0){addMsg('coach',coachLine(null,null))}});
+$('#endbtn').addEventListener('click',()=>{if(!S)return;if(!S.ended)S.ended='player';goPlan()});
+
+async function ask(text,chipKey){
+ if(S.busy||S.ended)return;
+ const a=analyse(text);const d=trustDelta(a);
+ S.turn++;addMsg('you',text);
+ if(a.rapport&&S.turn===1)S.rapportDone=true;
+ const before=S.trust;S.trust=clamp(S.trust+d.total,0,100);
+ S.impatient=d.pen.length>0;
+ const cost=costOf(a,d);S.time=Math.max(0,S.time-cost);
+ const out=respond(a,d);
+ const entry={n:S.turn,text,a:{primary:a.primary,open:a.open,para:a.para,pitch:a.pitch},delta:S.trust-before,pen:d.pen,good:d.good,found:out.found?[out.found]:[],hinted:out.hinted,trust:S.trust,reply:out.text};
+ S.log.push(entry);
+ if(chipKey)S.used.add(chipKey);else if(a.primary)S.used.add(a.primary==='pricing'?'budget':a.primary);
+ S.curve.push({n:S.turn,t:S.trust,flag:d.pen.length?'bad':out.found?'found':null});
+ let endText=null;
+ if(S.trust<=5){S.ended='trust';endText=S.P.lines.endLow}
+ else if(S.time<=0){S.ended='time';endText=S.P.lines.endTime}
+ S.mood=moodOf();updateStats();showDelta(S.trust-before);setMood();
+ await typeThen(endText||out.text);
+ renderMap();renderChips();
+ if(!endText&&S.coach)addMsg('coach',coachLine(a,d));
+ if(S.time<=4&&!S.ended&&!S.warned){S.warned=true;addMsg('sys',`${S.P.first} glances at the clock. About ${Math.ceil(S.time)} minutes left.`)}
+ if(S.ended){$('#q').disabled=true;$('#send').disabled=true;
+  addMsg('sys',S.ended==='trust'?`${S.P.first} ended the call. Trust ran out.`:'Time is up. The call is over.');$('#endbtn').textContent='Build the plan';
+ } else if(found()===8){addMsg('sys','Discovery map complete. Keep going or build the plan.');$('#endbtn').textContent='Map full. Build the plan'}
+ if(!S.ended)$('#q').focus({preventScroll:true});
+}
+
+/* ===== plan ===== */
+const ZONES={problem:{t:'Problem statement',hint:'Pain and impact'},metrics:{t:'Success metrics',hint:'Success, timeline'},steps:{t:'Next steps',hint:'Owners and dates'}};
+const DEFAULT_ZONE={pain:'problem',impact:'problem',success:'metrics',timeline:'metrics',stakeholders:'steps',decision:'steps',budget:'steps',risk:'steps'};
+function stepText(k){const f=S.facts[k],P=S.P;
+ return{decision:`Confirm the sign-off path with ${S.owner}`,stakeholders:'Hold a working session with the people who use it daily',budget:'Send a scoped estimate against their range',risk:`Write a mitigation for: ${f.tag}`,timeline:`Work back from the date into a milestone plan`,pain:`Validate the problem with ${P.first}`,impact:`Confirm the numbers with ${P.first}`,success:'Agree on how success is measured'}[k]}
+function today(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function goPlan(){show('plan');renderPlan()}
+function renderPlan(){
+ const P=S.P,got=SL.filter(s=>S.slots[s.k].status==='found');
+ const placed=k=>S.plan.problem.includes(k)||S.plan.metrics.includes(k)||S.plan.steps.some(s=>s.slot===k);
+ const facts=got.length?got.map(s=>{const x=S.slots[s.k];return`<div class="fact ${placed(s.k)?'used':''}" draggable="true" data-fact="${s.k}"><div class="l">${s.label}</div><div class="t">${esc(x.tag)}</div><div class="q">"${esc(x.quote)}"</div>
+  <div class="row"><button class="btn sm" data-add="problem" data-k="${s.k}">Problem</button><button class="btn sm" data-add="metrics" data-k="${s.k}">Metrics</button><button class="btn sm" data-add="steps" data-k="${s.k}">Next step</button></div></div>`}).join(''):`<p class="sub">You did not uncover any facts, so there is nothing to plan with. You can still add blank next steps, or skip to the debrief.</p>`;
+ const prob=S.plan.problem,au=prob.includes('pain')&&prob.includes('impact')?`<div class="auto">${esc(P.company)} is struggling with ${esc(S.facts.pain.tag.toLowerCase())}, costing about ${esc(S.facts.impact.tag)}.</div>`:'';
+ const zoneItems=z=>S.plan[z].length?S.plan[z].map(k=>`<div class="item"><span><b>${SLK[k].label}:</b> ${esc(S.slots[k].tag)}</span><button data-rm="${z}:${k}" aria-label="Remove ${SLK[k].label}">&times;</button></div>`).join(''):`<span class="ph">Drop facts here</span>`;
+ const owners=['You',P.name+' ('+P.first+')',...S.people.map(p=>p.name+' ('+p.role+')')];
+ const steps=S.plan.steps.length?S.plan.steps.map((s,i)=>`<div class="step"><input class="tx" data-s="${i}" data-f="text" value="${esc(s.text)}" aria-label="Next step ${i+1}"><select data-s="${i}" data-f="owner" aria-label="Owner of step ${i+1}">${owners.map(o=>`<option${o===s.owner?' selected':''}>${esc(o)}</option>`).join('')}</select><input type="date" data-s="${i}" data-f="date" value="${s.date}" aria-label="Date for step ${i+1}"><button data-rms="${i}" aria-label="Remove step ${i+1}">&times;</button></div>`).join(''):`<span class="ph">Drop facts here, or add a blank step</span>`;
+ $('#planwrap').innerHTML=`<h2>Build the mutual success plan</h2><p class="sub">Drag discovered facts into the plan (or use the buttons). One page. Owners and dates on every next step.</p>
+ <div class="plan"><div><h3 style="margin-bottom:10px">What you learned (${got.length}/8)</h3>${facts}</div>
+ <div class="sheet"><h2>Mutual success plan</h2><div class="co">${esc(P.company)} (fictional) &amp; you</div>
+ <div class="zone"><h3>${ZONES.problem.t}<small>${ZONES.problem.hint}</small></h3><div class="drop" data-zone="problem">${au}${zoneItems('problem')}</div></div>
+ <div class="zone"><h3>${ZONES.metrics.t}<small>${ZONES.metrics.hint}</small></h3><div class="drop" data-zone="metrics">${zoneItems('metrics')}</div></div>
+ <div class="zone"><h3>${ZONES.steps.t}<small>${ZONES.steps.hint}</small></h3><div class="drop" data-zone="steps">${steps}</div><button class="btn sm add" data-blank="1">+ Add a step</button></div>
+ <div class="fin"><button class="btn pri" id="finish">See my debrief</button><button class="btn sm" id="autof" style="color:#0a4f4e;border-color:#0a4f4e;background:transparent">Auto-place everything</button></div></div></div>`}
+function addToZone(z,k){
+ if(z==='steps'){if(!S.plan.steps.some(s=>s.slot===k))S.plan.steps.push({slot:k,text:stepText(k),owner:k==='decision'?S.people[0].name+' ('+S.people[0].role+')':'You',date:today(7*(S.plan.steps.length+1))})}
+ else{['problem','metrics'].forEach(x=>{S.plan[x]=S.plan[x].filter(i=>i!==k)});if(!S.plan[z].includes(k))S.plan[z].push(k)}}
+$('#planwrap').addEventListener('click',e=>{const t=e.target;
+ const add=t.closest('[data-add]');if(add){addToZone(add.dataset.add,add.dataset.k);renderPlan();return}
+ const rm=t.closest('[data-rm]');if(rm){const[z,k]=rm.dataset.rm.split(':');S.plan[z]=S.plan[z].filter(i=>i!==k);renderPlan();return}
+ const rs=t.closest('[data-rms]');if(rs){S.plan.steps.splice(+rs.dataset.rms,1);renderPlan();return}
+ if(t.closest('[data-blank]')){S.plan.steps.push({slot:null,text:'',owner:'You',date:today(7*(S.plan.steps.length+1))});renderPlan();return}
+ if(t.closest('#autof')){SL.forEach(s=>{if(S.slots[s.k].status==='found')addToZone(DEFAULT_ZONE[s.k],s.k)});renderPlan();return}
+ if(t.closest('#finish')){goDebrief()}});
+$('#planwrap').addEventListener('input',e=>{const t=e.target;if(t.dataset.s===undefined)return;S.plan.steps[+t.dataset.s][t.dataset.f]=t.value});
+$('#planwrap').addEventListener('change',e=>{const t=e.target;if(t.dataset.s===undefined)return;S.plan.steps[+t.dataset.s][t.dataset.f]=t.value});
+$('#planwrap').addEventListener('dragstart',e=>{const f=e.target.closest('[data-fact]');if(f){e.dataTransfer.setData('text/plain',f.dataset.fact);e.dataTransfer.effectAllowed='copy'}});
+$('#planwrap').addEventListener('dragover',e=>{const z=e.target.closest('.drop');if(z){e.preventDefault();z.classList.add('over')}});
+$('#planwrap').addEventListener('dragleave',e=>{const z=e.target.closest('.drop');if(z)z.classList.remove('over')});
+$('#planwrap').addEventListener('drop',e=>{const z=e.target.closest('.drop');if(!z)return;e.preventDefault();const k=e.dataTransfer.getData('text/plain');if(SLK[k]&&S.slots[k].status==='found'){addToZone(z.dataset.zone,k);renderPlan()}});
+
+/* ===== debrief ===== */
+function planScore(){let s=0;const has=(z,k)=>S.plan[z].includes(k);
+ if(has('problem','pain'))s+=15;if(has('problem','impact'))s+=15;if(has('metrics','success'))s+=15;if(has('metrics','timeline')||has('metrics','impact'))s+=10;
+ const ok=S.plan.steps.filter(x=>x.text.trim().length>=6&&x.owner&&x.date).length;s+=Math.min(3,ok)*15;return s}
+const BAD=['pitch','pitchLate','jargon','leading','stacked','filler','long','pricing'];
+function analyseCall(){
+ const cov=SL.reduce((n,s)=>n+(S.slots[s.k].status==='found'?s.w:0),0);
+ const cuts=[];S.log.forEach(e=>{const p=e.pen.filter(x=>BAD.includes(x.code));if(p.length)cuts.push({n:e.n,text:e.text,why:p.map(x=>PEN_LABEL[x.code]).join('; '),delta:e.delta})});
+ let best=null,bs=-99;S.log.forEach(e=>{const sc=e.delta+e.found.length*6+(e.hinted?1:0);if(sc>bs){bs=sc;best=e}});
+ let missed=null;
+ const cand=SL.filter(s=>S.slots[s.k].status!=='found').map(s=>({s,score:s.w+(S.slots[s.k].status==='hint'?5:0)})).sort((a,b)=>b.score-a.score)[0];
+ if(cand){const x=S.slots[cand.s.k];missed={slot:cand.s,hint:x.status==='hint'?x:null,q:cand.s.q}}
+ const used=S.P.time-S.time,hy=Math.max(0,15-3*cuts.length);
+ const trustPts=Math.round(S.trust*.15),plan=planScore();
+ const score=Math.min(100,Math.round(cov+trustPts+plan/4+hy));
+ return{cov,cuts,best,bestScore:bs,missed,used,hy,trustPts,plan,score}}
+function grade(s){return s>=85?'Closer-grade discovery':s>=65?'Solid call':s>=40?'Getting there':'Talked more than you listened'}
+function curveSVG(){const W=620,H=200,pl=34,pr=12,pt=12,pb=26,c=S.curve,n=Math.max(1,c.length-1);
+ const x=i=>pl+(W-pl-pr)*i/n,y=v=>pt+(H-pt-pb)*(1-v/100);
+ const pts=c.map((p,i)=>`${x(i).toFixed(1)},${y(p.t).toFixed(1)}`).join(' ');
+ const grid=[0,25,50,75,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#483f35" stroke-width="1"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('');
+ const dots=c.map((p,i)=>p.flag==='bad'?`<circle cx="${x(i)}" cy="${y(p.t)}" r="6" fill="#ff7b5c"/>`:p.flag==='found'?`<rect x="${x(i)-5}" y="${y(p.t)-5}" width="10" height="10" fill="#35bfb1" transform="rotate(45 ${x(i)} ${y(p.t)})"/>`:`<circle cx="${x(i)}" cy="${y(p.t)}" r="3" fill="#f5ebd8"/>`).join('');
+ const xl=c.map((p,i)=>(n<=12||i%Math.ceil(n/12)===0)?`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${i}</text>`:'').join('');
+ return`<svg class="curve" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Trust over time: starts ${c[0].t}, ends ${Math.round(S.trust)}, over ${c.length-1} turns"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35bfb1" stop-opacity=".4"/><stop offset="1" stop-color="#35bfb1" stop-opacity="0"/></linearGradient></defs>${grid}
+ <polygon points="${x(0)},${y(0)} ${pts} ${x(c.length-1)},${y(0)}" fill="url(#ga)"/><polyline points="${pts}" fill="none" stroke="#35bfb1" stroke-width="3" stroke-linejoin="round"/>${dots}${xl}<text x="${W/2}" y="${H}" text-anchor="middle" style="display:none">turn</text></svg>`}
+function ringSVG(sc){const r=70,C=2*Math.PI*r;return`<svg viewBox="0 0 180 180" role="img" aria-label="Score ${sc} out of 100"><circle cx="90" cy="90" r="${r}" fill="none" stroke="#3a342d" stroke-width="14"/><circle cx="90" cy="90" r="${r}" fill="none" stroke="${sc>=65?'#35bfb1':sc>=40?'#f2b54a':'#ff7b5c'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*sc/100} ${C}" transform="rotate(-90 90 90)"/><text x="90" y="88" text-anchor="middle" style="font:800 46px Fraunces,Georgia,serif;fill:#f5ebd8">${sc}</text><text x="90" y="112" text-anchor="middle" style="font:700 13px Manrope,sans-serif;fill:#bdb19b">out of 100</text></svg>`}
+let DB=null;
+function goDebrief(){show('debrief');DB=analyseCall();const P=S.P;
+ const b=DB.best,m=DB.missed;
+ const bestHTML=b?`<blockquote>"${esc(b.text)}"</blockquote><div class="d" style="color:var(--muted);font-size:14px">Turn ${b.n}: ${b.delta>=0?'+':''}${b.delta} trust${b.found.length?`, uncovered ${esc(SLK[b.found[0]].label.toLowerCase())}`:''}${b.good.some(g=>g.code==='listening')?', active listening':''}.</div>`:'<p class="sub">You did not ask anything.</p>';
+ const missHTML=m?`<p style="margin:0 0 6px">${m.hint?`${esc(P.first)} hinted at <b>${esc(m.slot.label.toLowerCase())}</b>: "${esc(m.hint.quote)}" and you did not follow up.`:`You never uncovered <b>${esc(m.slot.label.toLowerCase())}</b>.`}</p><p style="margin:0">You should have asked:</p><blockquote class="c">"${esc(m.q)}"</blockquote>`:`<p class="sub" style="margin:0">Nothing major missed. Your next challenge: fill the map in fewer turns.</p>`;
+ const cutHTML=DB.cuts.length?DB.cuts.map(c=>`<div class="cut"><span class="n">Turn ${c.n}</span><div><div>"${esc(c.text)}"</div><div class="d">${esc(c.why)} (${c.delta} trust)</div></div></div>`).join(''):`<p class="sub" style="margin:0">No pitch, filler or jargon moments. Clean call.</p>`;
+ const covHTML=SL.map(s=>{const x=S.slots[s.k];return`<div class="${x.status==='found'?'ok':'no'}">${x.status==='found'?'Found':x.status==='hint'?'Partial':'Missed'}: ${s.label}${x.status==='found'?` (turn ${x.turn})`:''}</div>`}).join('');
+ $('#debwrap').innerHTML=`<div class="eyebrow">Debrief: ${esc(P.name)}, ${esc(P.company)}${S.ended==='trust'?' (call ended early)':''}</div><h2>${grade(DB.score)}</h2>
+ <div class="dgrid"><div class="ring">${ringSVG(DB.score)}<div class="grade">${DB.score>=65?'Nicely done':'Worth another run'}</div><div class="sub" style="margin:4px 0 0;font-size:13px">Coverage, trust, plan, clean questions</div></div>
+ <div><div class="tiles"><div class="tile2"><label>Map coverage</label><div class="v">${found()}/8</div></div><div class="tile2"><label>Final trust</label><div class="v">${Math.round(S.trust)}</div></div><div class="tile2"><label>Time used</label><div class="v">${Math.round(DB.used)}m</div></div><div class="tile2"><label>Plan</label><div class="v">${DB.plan}%</div></div></div>
+ <div class="card"><h3>Trust over time</h3>${curveSVG()}<div class="legend"><span><i class="dot" style="background:#35bfb1"></i>Trust</span><span><i class="dot" style="background:#ff7b5c"></i>Penalised turn</span><span><i class="dot" style="background:#35bfb1;border-radius:2px;transform:rotate(45deg)"></i>Fact uncovered</span><span>x: turn number</span></div></div></div></div>
+ <div class="two"><div class="card"><h3>Best question</h3>${bestHTML}</div><div class="card"><h3>Biggest missed opportunity</h3>${missHTML}</div></div>
+ <div class="two"><div class="card"><h3>Cut these</h3>${cutHTML}</div><div class="card"><h3>Discovery map</h3><div class="cov">${covHTML}</div></div></div>
+ <div class="fin" style="margin-top:20px"><button class="btn pri" id="replay">Replay with ${esc(P.first)} (new facts)</button><button class="btn" id="other">Try another customer</button><button class="btn teal" id="copy">Copy text summary</button><button class="btn" id="dl">Download .txt</button><button class="btn sm" id="backplan">Back to plan</button></div>`;
+ $('#replay').onclick=()=>startCall(P.id);$('#other').onclick=()=>show('start');$('#backplan').onclick=goPlan;
+ $('#copy').onclick=async()=>{const t=summary();try{await navigator.clipboard.writeText(t);toast('Summary copied')}catch(_){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Summary copied')}catch(__){toast('Copy failed. Use Download.')}ta.remove()}};
+ $('#dl').onclick=()=>{const bl=new Blob([summary()],{type:'text/plain'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='discovery-call-summary.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),500)};
+}
+function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function summary(){const P=S.P,D=DB||analyseCall(),L=[];
+ L.push('DISCOVERY CALL SIM - SUMMARY (simulated, fictional)',`Customer: ${P.name}, ${P.role}, ${P.company}`,`Score: ${D.score}/100 (${grade(D.score)})`,`Coverage: ${found()}/8  Final trust: ${Math.round(S.trust)}  Turns: ${S.turn}  Time used: ${Math.round(D.used)} min`,'','DISCOVERY MAP');
+ SL.forEach(s=>{const x=S.slots[s.k];L.push(`- ${s.label}: ${x.status==='found'?x.tag+' | "'+x.quote+'"':x.status==='hint'?'partial | "'+x.quote+'"':'not uncovered'}`)});
+ L.push('','SUCCESS PLAN');
+ const lst=z=>S.plan[z].map(k=>`  * ${SLK[k].label}: ${S.slots[k].tag}`);
+ L.push('Problem statement:',...(S.plan.problem.length?lst('problem'):['  (empty)']),'Success metrics:',...(S.plan.metrics.length?lst('metrics'):['  (empty)']),'Next steps:');
+ if(S.plan.steps.length)S.plan.steps.forEach(s=>L.push(`  * ${s.text||'(blank)'} | owner: ${s.owner} | by ${s.date}`));else L.push('  (none)');
+ L.push('',D.best?`BEST QUESTION: "${D.best.text}" (turn ${D.best.n}, ${D.best.delta>=0?'+':''}${D.best.delta} trust)`:'BEST QUESTION: none');
+ if(D.missed)L.push(`BIGGEST MISSED OPPORTUNITY: ${D.missed.slot.label}${D.missed.hint?' (they hinted: "'+D.missed.hint.quote+'")':''}. Ask: "${D.missed.q}"`);
+ L.push('','CUT THESE');if(D.cuts.length)D.cuts.forEach(c=>L.push(`- Turn ${c.n}: "${c.text}" -> ${c.why} (${c.delta} trust)`));else L.push('- none');
+ L.push('','Trust by turn: '+S.curve.map(c=>Math.round(c.t)).join(', '),'Rules-based simulator, not an AI model. Built by Gustavo Freitas.');
+ return L.join('\n')}
+
+buildStart();
+</script>
+</body>
+</html>
